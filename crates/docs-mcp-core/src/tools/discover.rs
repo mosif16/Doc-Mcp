@@ -592,7 +592,7 @@ fn normalize_framework_query(query: &str) -> String {
                 result.push(' ');
             }
         }
-        result.push(c.to_lowercase().next().unwrap());
+        result.push(c.to_lowercase().next().unwrap_or(*c));
     }
     result
 }

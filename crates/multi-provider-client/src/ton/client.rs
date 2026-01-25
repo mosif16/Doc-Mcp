@@ -60,6 +60,7 @@ impl TonClient {
             .user_agent("MultiDocsMCP/1.0")
             .timeout(StdDuration::from_secs(30))
             .gzip(true)
+            .brotli(true)
             .build()
             .expect("failed to build reqwest client");
 
@@ -1866,6 +1867,7 @@ impl TonClient {
     }
 
     /// Get the API version
+    #[instrument(name = "ton_client.get_version", skip(self))]
     pub async fn get_version(&self) -> Result<String> {
         let spec = self.get_spec().await?;
         Ok(spec.info.version)

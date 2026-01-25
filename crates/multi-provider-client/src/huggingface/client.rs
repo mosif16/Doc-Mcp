@@ -53,6 +53,7 @@ impl HuggingFaceClient {
             .user_agent("MultiDocsMCP/1.0")
             .timeout(StdDuration::from_secs(30))
             .gzip(true)
+            .brotli(true)
             .build()
             .expect("failed to build reqwest client");
 

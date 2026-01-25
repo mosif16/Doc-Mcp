@@ -317,10 +317,10 @@ async fn handle_request(context: Arc<AppContext>, request: RpcRequest) -> Option
         return None;
     }
 
-    let id_value = request
-        .id
-        .clone()
-        .expect("id is present because notifications are handled above");
+    let id_value = match request.id.clone() {
+        Some(id) => id,
+        None => return Some(RpcResponse::error(None, -32600, "Invalid Request: missing id")),
+    };
 
     match method {
         "initialize" => Some(RpcResponse::result(

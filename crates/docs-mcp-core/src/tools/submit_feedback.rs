@@ -177,8 +177,8 @@ async fn write_feedback(context: &Arc<AppContext>, args: Args) -> Result<PathBuf
         now.nanosecond(),
         pid
     );
-    let final_path = dir.join(file_name);
-    let tmp_path = dir.join(format!(".{}.tmp", final_path.file_name().unwrap().to_string_lossy()));
+    let final_path = dir.join(&file_name);
+    let tmp_path = dir.join(format!(".{}.tmp", file_name));
 
     let record = build_record(context, args).await?;
     let bytes = serde_json::to_vec_pretty(&record).context("serialize feedback")?;
