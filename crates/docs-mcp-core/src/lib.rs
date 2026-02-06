@@ -4,6 +4,7 @@ use anyhow::Result;
 use docs_mcp_client::{AppleDocsClient, ClientConfig};
 
 pub mod markdown;
+pub mod metrics;
 pub mod services;
 pub mod state;
 pub mod tools;

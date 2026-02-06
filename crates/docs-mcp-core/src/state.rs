@@ -17,7 +17,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use tokio::sync::{Mutex, RwLock};
 
-use crate::services::design_guidance::DesignSection;
+use crate::{metrics::MetricsCollector, services::design_guidance::DesignSection};
 
 #[derive(Clone)]
 pub struct AppContext {
@@ -25,6 +25,7 @@ pub struct AppContext {
     pub providers: Arc<ProviderClients>,
     pub state: Arc<ServerState>,
     pub tools: Arc<ToolRegistry>,
+    pub metrics: Arc<MetricsCollector>,
 }
 
 impl AppContext {
@@ -34,6 +35,7 @@ impl AppContext {
             providers: Arc::new(ProviderClients::new()),
             state: Arc::new(ServerState::default()),
             tools: Arc::new(ToolRegistry::default()),
+            metrics: Arc::new(MetricsCollector::new()),
         }
     }
 

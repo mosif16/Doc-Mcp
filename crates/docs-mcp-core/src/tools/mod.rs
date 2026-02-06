@@ -7,6 +7,8 @@ use crate::state::{AppContext, ToolContent, ToolEntry, ToolHandler, ToolResponse
 mod current_technology;
 mod discover;
 mod get_documentation;
+mod metrics_dashboard;
+mod metrics_helpers;
 mod query;
 mod search_symbols;
 mod submit_feedback;
@@ -17,6 +19,7 @@ pub async fn register_tools(context: Arc<AppContext>) {
     let tools = [
         query::definition(),
         submit_feedback::definition(),
+        metrics_dashboard::definition(),
     ];
 
     let registry = context.tools.clone();
