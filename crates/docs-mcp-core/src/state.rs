@@ -17,7 +17,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use tokio::sync::{Mutex, RwLock};
 
-use crate::services::design_guidance::DesignSection;
+use crate::services::{design_guidance::DesignSection, health::ProviderHealth};
 
 #[derive(Clone)]
 pub struct AppContext {
@@ -145,6 +145,8 @@ pub struct MultiProviderState {
     pub recent_queries: Mutex<Vec<SearchQueryLog>>,
     /// Design guidance cache
     pub design_guidance_cache: RwLock<HashMap<String, Arc<DesignSection>>>,
+    /// Provider health status cache
+    pub provider_health_cache: RwLock<HashMap<ProviderType, ProviderHealth>>,
 }
 
 /// Discovery snapshot for multi-provider results
@@ -174,6 +176,8 @@ pub struct ServerState {
     /// Pre-cached design guidance for the active technology
     /// Maps design guidance slug (e.g., "design/human-interface-guidelines/buttons") to sections
     pub design_guidance_cache: RwLock<HashMap<String, Arc<DesignSection>>>,
+    /// Provider health status cache
+    pub provider_health_cache: RwLock<HashMap<ProviderType, ProviderHealth>>,
 }
 
 #[derive(Clone)]

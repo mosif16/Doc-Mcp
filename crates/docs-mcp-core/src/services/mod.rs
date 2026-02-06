@@ -4,6 +4,7 @@ use docs_mcp_client::types::{FrameworkData, ReferenceData, SymbolData, Technolog
 use crate::state::{AppContext, FrameworkIndexEntry};
 
 pub mod design_guidance;
+pub mod health;
 pub mod knowledge;
 
 pub async fn load_active_framework(context: &AppContext) -> Result<FrameworkData> {
