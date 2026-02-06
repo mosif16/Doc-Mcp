@@ -4,6 +4,7 @@ use anyhow::{anyhow, Result};
 
 use crate::state::{AppContext, ToolContent, ToolEntry, ToolHandler, ToolResponse};
 
+mod check_health;
 mod current_technology;
 mod discover;
 mod get_documentation;
@@ -17,6 +18,7 @@ pub async fn register_tools(context: Arc<AppContext>) {
     let tools = [
         query::definition(),
         submit_feedback::definition(),
+        check_health::definition(),
     ];
 
     let registry = context.tools.clone();
