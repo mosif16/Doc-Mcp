@@ -59,6 +59,31 @@ async fn main() -> Result<()> {
             }
             Ok(())
         }
+        Some("export") | Some("--export") => {
+            let mut provider: Option<String> = None;
+
+            let mut pending = args.collect::<Vec<_>>().into_iter();
+            while let Some(arg) = pending.next() {
+                match arg.as_str() {
+                    "--provider" | "-p" => {
+                        let value = pending
+                            .next()
+                            .ok_or_else(|| anyhow::anyhow!("{arg} requires a value"))?;
+                        provider = Some(value);
+                    }
+                    _ => anyhow::bail!("Unknown argument: {}", arg),
+                }
+            }
+
+            let json = if let Some(provider_name) = provider {
+                docs_mcp::export_provider(&provider_name).await?
+            } else {
+                docs_mcp::export_state().await?
+            };
+
+            println!("{}", json);
+            Ok(())
+        }
         _ => docs_mcp::run_server().await,
     }
 }

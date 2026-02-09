@@ -6,6 +6,8 @@ use docs_mcp_client::{AppleDocsClient, ClientConfig};
 use docs_mcp_core::{run, state::AppContext, ServerConfig, ServerMode};
 use serde_json::json;
 
+pub mod export;
+
 const CACHE_DIR_ENV: &str = "DOCSMCP_CACHE_DIR";
 const HEADLESS_ENV: &str = "DOCSMCP_HEADLESS";
 
@@ -52,6 +54,57 @@ pub async fn oneshot_query(query: &str, max_results: Option<usize>) -> Result<do
     }
 
     (tool.handler)(context, args).await
+}
+
+/// Export the current documentation state to JSON format
+pub async fn export_state() -> Result<String> {
+    let client = match resolve_cache_dir() {
+        Some(dir) => AppleDocsClient::with_config(ClientConfig {
+            cache_dir: dir,
+            ..ClientConfig::default()
+        }),
+        None => AppleDocsClient::new(),
+    };
+
+    let context = Arc::new(AppContext::new(client));
+    docs_mcp_core::tools::register_tools(context.clone()).await;
+
+    export::export_to_json(context).await
+}
+
+/// Export data for a specific provider
+pub async fn export_provider(provider: &str) -> Result<String> {
+    use multi_provider_client::types::ProviderType;
+
+    let provider_type = match provider.to_lowercase().as_str() {
+        "apple" => ProviderType::Apple,
+        "telegram" => ProviderType::Telegram,
+        "ton" => ProviderType::TON,
+        "cocoon" => ProviderType::Cocoon,
+        "rust" => ProviderType::Rust,
+        "mdn" => ProviderType::Mdn,
+        "webframeworks" | "web-frameworks" => ProviderType::WebFrameworks,
+        "mlx" => ProviderType::Mlx,
+        "huggingface" | "hf" => ProviderType::HuggingFace,
+        "quicknode" => ProviderType::QuickNode,
+        "claude-agent-sdk" | "agentsdk" => ProviderType::ClaudeAgentSdk,
+        "vertcoin" => ProviderType::Vertcoin,
+        "cuda" => ProviderType::Cuda,
+        _ => anyhow::bail!("Unknown provider: {}", provider),
+    };
+
+    let client = match resolve_cache_dir() {
+        Some(dir) => AppleDocsClient::with_config(ClientConfig {
+            cache_dir: dir,
+            ..ClientConfig::default()
+        }),
+        None => AppleDocsClient::new(),
+    };
+
+    let context = Arc::new(AppContext::new(client));
+    docs_mcp_core::tools::register_tools(context.clone()).await;
+
+    export::export_provider_data(context, provider_type).await
 }
 
 fn resolve_cache_dir() -> Option<PathBuf> {
