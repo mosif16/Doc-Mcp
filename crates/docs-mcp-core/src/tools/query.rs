@@ -17,7 +17,9 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::{
+    context_analyzer::FileContext,
     markdown,
+    provider_router::ProviderRouter,
     services::{ensure_framework_index, knowledge},
     state::{AppContext, ToolDefinition, ToolHandler, ToolResponse},
     tools::{parse_args, text_response, wrap_handler},
@@ -39,6 +41,12 @@ struct Args {
     query: String,
     #[serde(rename = "maxResults")]
     max_results: Option<usize>,
+    /// Optional: Current file path for context-aware routing
+    #[serde(rename = "filePath")]
+    file_path: Option<String>,
+    /// Optional: Current file content for context-aware routing
+    #[serde(rename = "fileContent")]
+    file_content: Option<String>,
 }
 
 /// Parsed intent from the user's query
@@ -454,6 +462,14 @@ pub fn definition() -> (ToolDefinition, ToolHandler) {
                     "maxResults": {
                         "type": "number",
                         "description": "Maximum results to return (default: 10, max: 20). Top 5 get full documentation."
+                    },
+                    "filePath": {
+                        "type": "string",
+                        "description": "Optional: Current file path for context-aware provider routing (e.g., 'src/main.rs', 'App.swift')"
+                    },
+                    "fileContent": {
+                        "type": "string",
+                        "description": "Optional: Current file content for context-aware provider routing. Helps auto-detect the best documentation provider based on imports and language."
                     }
                 }
             }),
@@ -505,8 +521,40 @@ pub fn definition() -> (ToolDefinition, ToolHandler) {
 async fn handle(context: Arc<AppContext>, args: Args) -> Result<ToolResponse> {
     let max_results = args.max_results.unwrap_or(MAX_SEARCH_RESULTS).min(20);
 
-    // Step 1: Parse the query to extract intent
-    let intent = parse_query_intent(&args.query);
+    // Step 1: Parse the query to extract intent, enhanced with file context if available
+    let file_context = if let (Some(path), Some(content)) = (&args.file_path, &args.file_content) {
+        Some(FileContext::from_content(Some(path), content))
+    } else {
+        None
+    };
+
+    let mut intent = parse_query_intent(&args.query);
+
+    // Step 1.5: Apply context-aware routing if file context is available and no provider was detected
+    if let Some(ref ctx) = file_context {
+        if intent.provider.is_none() {
+            // Use the router to find the best provider based on file context
+            if let Some(suggested_provider) = ProviderRouter::best_provider(ctx, &args.query) {
+                intent.provider = Some(suggested_provider);
+                // Set a generic technology for this provider
+                intent.technology = Some(match suggested_provider {
+                    ProviderType::Apple => "doc://com.apple.documentation/documentation/swiftui".to_string(),
+                    ProviderType::Rust => "rust:std".to_string(),
+                    ProviderType::Telegram => "telegram:methods".to_string(),
+                    ProviderType::TON => "ton:accounts".to_string(),
+                    ProviderType::Cocoon => "cocoon:architecture".to_string(),
+                    ProviderType::Mdn => "mdn:javascript".to_string(),
+                    ProviderType::WebFrameworks => "webfw:react".to_string(),
+                    ProviderType::Mlx => "mlx:swift".to_string(),
+                    ProviderType::HuggingFace => "hf:transformers".to_string(),
+                    ProviderType::QuickNode => "quicknode:solana:http".to_string(),
+                    ProviderType::ClaudeAgentSdk => "agent-sdk:typescript".to_string(),
+                    ProviderType::Vertcoin => "vertcoin:blockchain".to_string(),
+                    ProviderType::Cuda => "cuda:runtime".to_string(),
+                });
+            }
+        }
+    }
 
     // Step 2: Ensure we have the right technology selected
     let (provider, technology) = resolve_technology(&context, &intent).await?;

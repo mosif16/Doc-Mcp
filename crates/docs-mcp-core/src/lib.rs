@@ -3,7 +3,9 @@ use std::{path::PathBuf, sync::Arc};
 use anyhow::Result;
 use docs_mcp_client::{AppleDocsClient, ClientConfig};
 
+pub mod context_analyzer;
 pub mod markdown;
+pub mod provider_router;
 pub mod services;
 pub mod state;
 pub mod tools;
