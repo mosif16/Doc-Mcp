@@ -3,6 +3,7 @@ use std::{path::PathBuf, sync::Arc};
 use anyhow::Result;
 use docs_mcp_client::{AppleDocsClient, ClientConfig};
 
+pub mod health;
 pub mod markdown;
 pub mod services;
 pub mod state;
@@ -66,6 +67,15 @@ pub async fn run(config: ServerConfig) -> Result<()> {
         boot_timestamp = %config.boot_timestamp,
         mode = ?config.mode,
         "Core server starting"
+    );
+
+    // Start periodic health checks (every 5 minutes)
+    let health_monitor = context.health.clone();
+    let _health_task = health_monitor.start_periodic_checks(std::time::Duration::from_secs(300));
+
+    debug!(
+        target: "docs_mcp_core",
+        "Provider health monitoring started"
     );
 
     match config.mode {

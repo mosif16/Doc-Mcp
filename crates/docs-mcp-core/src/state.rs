@@ -18,6 +18,7 @@ use time::OffsetDateTime;
 use tokio::sync::{Mutex, RwLock};
 
 use crate::services::design_guidance::DesignSection;
+use crate::health::HealthMonitor;
 
 #[derive(Clone)]
 pub struct AppContext {
@@ -25,6 +26,7 @@ pub struct AppContext {
     pub providers: Arc<ProviderClients>,
     pub state: Arc<ServerState>,
     pub tools: Arc<ToolRegistry>,
+    pub health: Arc<HealthMonitor>,
 }
 
 impl AppContext {
@@ -34,6 +36,7 @@ impl AppContext {
             providers: Arc::new(ProviderClients::new()),
             state: Arc::new(ServerState::default()),
             tools: Arc::new(ToolRegistry::default()),
+            health: Arc::new(HealthMonitor::new()),
         }
     }
 
